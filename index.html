@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070d" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Lioness Calculadora EsSalud</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 4%, rgba(236, 72, 153, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 44%),
+        #05070d;
+      color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 14px 34px rgba(0, 0, 0, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen px-4 py-5 pb-24">
+  <div class="mx-auto max-w-md space-y-4">
+    <!-- Encabezado -->
+    <header class="glass rounded-2xl p-4 relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-500 via-sky-400 to-amber-400"></div>
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-sky-300">LIONESS • Líderes en DXP</p>
+          <h1 class="text-lg font-extrabold text-white">Calculadora EsSalud</h1>
+        </div>
+        <button id="btnInstalar" class="hidden rounded-xl border border-sky-400/50 bg-sky-500/20 px-3 py-1.5 text-xs font-bold text-sky-200">
+          Instalar
+        </button>
+      </div>
+    </header>
+
+    <!-- Subir foto o PDF -->
+    <section class="glass rounded-2xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-sky-300">Leer boleta (Foto o PDF)</h2>
+        <span id="ocrEstado" class="text-[11px] font-semibold text-slate-400">Listo</span>
+      </div>
+      <label class="block rounded-xl border border-dashed border-sky-400/55 bg-slate-950/75 p-3 text-center text-xs font-semibold text-sky-200 cursor-pointer">
+        Tomar foto o subir boleta (JPG / PNG / PDF)
+        <input id="inputBoleta" type="file" accept="image/*,application/pdf" capture="environment" class="hidden" />
+      </label>
+      <p id="ocrNota" class="hidden text-[11px] text-amber-300"></p>
+    </section>
+
+    <!-- Resultado principal -->
+    <section class="glass rounded-2xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs uppercase tracking-wider text-slate-300">Liquidez estimada (40%)</span>
+        <span id="badgeEstado" class="rounded-full border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">Apto</span>
+      </div>
+      <div id="resLiquidez" class="text-3xl font-black text-amber-300">S/ 0.00</div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="rounded-xl bg-slate-950/70 p-2.5 border border-white/10">
+          <div class="text-slate-400">Permanentes asumibles</div>
+          <div id="resPerm" class="font-bold text-pink-300">S/ 0.00</div>
+        </div>
+        <div class="rounded-xl bg-slate-950/70 p-2.5 border border-white/10">
+          <div class="text-slate-400">Variables (50%)</div>
+          <div id="resVar50" class="font-bold text-sky-300">S/ 0.00</div>
+        </div>
+        <div class="rounded-xl bg-slate-950/70 p-2.5 border border-white/10">
+          <div class="text-slate-400">Descuentos de Ley</div>
+          <div id="resLey" class="font-bold text-amber-300">S/ 0.00</div>
+        </div>
+        <div class="rounded-xl bg-slate-950/70 p-2.5 border border-white/10">
+          <div class="text-slate-400">Bancos (solo lectura)</div>
+          <div id="resBancos" class="font-bold text-violet-300">S/ 0.00</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Datos del titular -->
+    <section class="glass rounded-2xl p-4 space-y-2.5">
+      <div class="grid grid-cols-2 gap-2">
+        <input id="nombreCliente" type="text" placeholder="Nombre del titular" class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-sm text-white" />
+        <input id="dniCliente" type="text" inputmode="numeric" maxlength="8" placeholder="DNI" class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-sm text-white" />
+      </div>
+      <input id="periodoBoleta" type="text" placeholder="Periodo (ej. Agosto 2026)" class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs text-slate-200" />
+    </section>
+
+    <!-- Desglose interactivo de conceptos -->
+    <section class="glass rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white">Conceptos detectados</h2>
+        <button id="btnAgregarManual" class="rounded-lg border border-sky-400/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-200">
+          + Agregar
+        </button>
+      </div>
+      <div id="listaItems" class="space-y-2 text-xs">
+        <p class="text-center text-slate-400 py-3">Sube una boleta o agrega un concepto manualmente.</p>
+      </div>
+    </section>
+
+    <!-- Acciones -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <button id="btnCopiar" class="rounded-xl bg-gradient-to-r from-pink-500 via-violet-500 to-sky-500 py-3 text-sm font-extrabold text-white">
+        Copiar WA
+      </button>
+      <button id="btnLimpiar" class="rounded-xl border border-white/20 bg-slate-900/90 py-3 text-sm font-bold text-slate-200">
+        Limpiar todo
+      </button>
+    </div>
+    <p id="msgCopiado" class="text-center text-xs text-emerald-300 h-4"></p>
+  </div>
+
+  <script>
+    const fmt = (n) =>
+      "S/ " + (Number(n) || 0).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    let items = [];
+
+    const ETIQUETAS = {
+      permanente_asumible: { label: "Ing. Permanente (100%)", cls: "text-pink-300 border-pink-400/40 bg-pink-500/10" },
+      variable: { label: "Ing. Variable (50%)", cls: "text-sky-300 border-sky-400/40 bg-sky-500/10" },
+      ingreso_excluido: { label: "Excluido (No computa)", cls: "text-slate-400 border-white/15 bg-slate-900/70" },
+      descuento_ley: { label: "Desc. de Ley", cls: "text-amber-300 border-amber-400/40 bg-amber-500/10" },
+      descuento_facultativo: { label: "Facultativo (No computa)", cls: "text-slate-300 border-white/15 bg-slate-900/70" },
+      banco_lectura: { label: "Banco (Solo lectura)", cls: "text-violet-300 border-violet-400/40 bg-violet-500/10" }
+    };
+
+    function calcular() {
+      let perm = 0;
+      let varBruto = 0;
+      let ley = 0;
+      let excluidos = 0;
+      let facultativos = 0;
+      let bancos = 0;
+
+      for (const it of items) {
+        const m = Number(it.monto) || 0;
+        if (it.categoria === "banco_lectura") {
+          bancos += m;
+          continue;
+        }
+        if (it.categoria === "ingreso_excluido") {
+          excluidos += m;
+          continue;
+        }
+        if (it.categoria === "descuento_facultativo") {
+          facultativos += m;
+          continue;
+        }
+        if (!it.incluir) continue;
+        if (it.categoria === "permanente_asumible") perm += m;
+        if (it.categoria === "variable") varBruto += m;
+        if (it.categoria === "descuento_ley") ley += m;
+      }
+
+      const var50 = varBruto * 0.5;
+      const liquidez = (perm + var50 - ley) * 0.4;
+
+      document.getElementById("resPerm").textContent = fmt(perm);
+      document.getElementById("resVar50").textContent = fmt(var50);
+      document.getElementById("resLey").textContent = fmt(ley);
+      document.getElementById("resBancos").textContent = fmt(bancos);
+
+      const elLiq = document.getElementById("resLiquidez");
+      const badge = document.getElementById("badgeEstado");
+      elLiq.textContent = fmt(liquidez);
+
+      if (liquidez > 0) {
+        elLiq.className = "text-3xl font-black text-amber-300";
+        badge.textContent = "Con liquidez";
+        badge.className = "rounded-full border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300";
+      } else {
+        elLiq.className = "text-3xl font-black text-rose-400";
+        badge.textContent = "Sin liquidez";
+        badge.className = "rounded-full border border-rose-400/50 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-bold text-rose-300";
+      }
+
+      return { perm, varBruto, var50, ley, excluidos, facultativos, bancos, liquidez };
+    }
+
+    function renderItems() {
+      const cont = document.getElementById("listaItems");
+      if (!items.length) {
+        cont.innerHTML = `<p class="text-center text-slate-400 py-3">Sube una boleta o agrega un concepto manualmente.</p>`;
+        calcular();
+        return;
+      }
+
+      cont.innerHTML = items.map((it, idx) => {
+        const meta = ETIQUETAS[it.categoria] || ETIQUETAS.permanente_asumible;
+        const esBanco = it.categoria === "banco_lectura";
+        const esCalculable =
+          it.categoria === "permanente_asumible" ||
+          it.categoria === "variable" ||
+          it.categoria === "descuento_ley";
+
+        return `
+          <div class="rounded-xl border border-white/10 bg-slate-950/75 p-2.5 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-white truncate">
+                  ${it.codigo ? `<span class="text-slate-400 mr-1">${it.codigo}</span>` : ""}${it.concepto}
+                </div>
+                <span class="inline-block mt-0.5 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${meta.cls}">
+                  ${meta.label}
+                </span>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-bold ${esBanco ? "text-violet-300" : "text-white"}">${fmt(it.monto)}</div>
+                ${
+                  esCalculable
+                    ? `<label class="inline-flex items-center gap-1 mt-0.5 text-[10px] text-slate-300 cursor-pointer">
+                        <input type="checkbox" data-toggle="${idx}" ${it.incluir ? "checked" : ""} />
+                        Incluir
+                      </label>`
+                    : `<span class="text-[10px] text-slate-400">No afecta</span>`
+                }
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+              <select data-cat="${idx}" class="rounded-lg bg-slate-900 border border-white/15 px-2 py-1 text-[10px] text-slate-200">
+                <option value="permanente_asumible" ${it.categoria === "permanente_asumible" ? "selected" : ""}>Ing. Permanente (100%)</option>
+                <option value="variable" ${it.categoria === "variable" ? "selected" : ""}>Ing. Variable (50%)</option>
+                <option value="ingreso_excluido" ${it.categoria === "ingreso_excluido" ? "selected" : ""}>Ingreso Excluido</option>
+                <option value="descuento_ley" ${it.categoria === "descuento_ley" ? "selected" : ""}>Desc. de Ley</option>
+                <option value="descuento_facultativo" ${it.categoria === "descuento_facultativo" ? "selected" : ""}>Facultativo</option>
+                <option value="banco_lectura" ${it.categoria === "banco_lectura" ? "selected" : ""}>Banco (Solo lectura)</option>
+              </select>
+              <button data-del="${idx}" class="text-[10px] font-semibold text-rose-300">Quitar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      cont.querySelectorAll("[data-toggle]").forEach((el) => {
+        el.addEventListener("change", () => {
+          items[Number(el.dataset.toggle)].incluir = el.checked;
+          calcular();
+        });
+      });
+
+      cont.querySelectorAll("[data-cat]").forEach((el) => {
+        el.addEventListener("change", () => {
+          const i = Number(el.dataset.cat);
+          items[i].categoria = el.value;
+          items[i].incluir =
+            el.value === "permanente_asumible" ||
+            el.value === "variable" ||
+            el.value === "descuento_ley";
+          renderItems();
+        });
+      });
+
+      cont.querySelectorAll("[data-del]").forEach((el) => {
+        el.addEventListener("click", () => {
+          items.splice(Number(el.dataset.del), 1);
+          renderItems();
+        });
+      });
+
+      calcular();
+    }
+
+    async function leerArchivoComoBase64(file) {
+      if (file.type === "application/pdf") {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      const bitmap = await createImageBitmap(file);
+      const escala = Math.min(1, 1400 / bitmap.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * escala);
+      canvas.height = Math.round(bitmap.height * escala);
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.85);
+    }
+
+    document.getElementById("inputBoleta").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const estado = document.getElementById("ocrEstado");
+      const nota = document.getElementById("ocrNota");
+      estado.textContent = "Analizando...";
+      nota.classList.add("hidden");
+
+      try {
+        const archivoBase64 = await leerArchivoComoBase64(file);
+        const resp = await fetch("/api/leer-boleta", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ archivoBase64 })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || "No se pudo leer la boleta.");
+
+        if (data.nombre) document.getElementById("nombreCliente").value = data.nombre;
+        if (data.dni) document.getElementById("dniCliente").value = data.dni;
+        if (data.periodo) document.getElementById("periodoBoleta").value = data.periodo;
+        items = Array.isArray(data.items) ? data.items : [];
+        renderItems();
+
+        estado.textContent = `${items.length} ítems`;
+        nota.textContent = "Verifica la clasificación antes de enviar el resumen.";
+        nota.classList.remove("hidden");
+      } catch (err) {
+        estado.textContent = "Error";
+        nota.textContent = err.message;
+        nota.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btnAgregarManual").addEventListener("click", () => {
+      const concepto = prompt("Nombre del concepto:");
+      if (!concepto) return;
+      const monto = parseFloat(prompt("Monto (S/):", "0")) || 0;
+      if (monto <= 0) return;
+      items.push({
+        id: `manual-${Date.now()}`,
+        codigo: "",
+        concepto: concepto.trim(),
+        monto,
+        tipo: "ingreso",
+        categoria: "permanente_asumible",
+        incluir: true
+      });
+      renderItems();
+    });
+
+    document.getElementById("btnLimpiar").addEventListener("click", () => {
+      items = [];
+      document.getElementById("nombreCliente").value = "";
+      document.getElementById("dniCliente").value = "";
+      document.getElementById("periodoBoleta").value = "";
+      document.getElementById("inputBoleta").value = "";
+      document.getElementById("ocrEstado").textContent = "Listo";
+      document.getElementById("ocrNota").classList.add("hidden");
+      renderItems();
+    });
+
+    document.getElementById("btnCopiar").addEventListener("click", async () => {
+      const r = calcular();
+      const nom = document.getElementById("nombreCliente").value.trim() || "Cliente";
+      const dni = document.getElementById("dniCliente").value.trim();
+      const per = document.getElementById("periodoBoleta").value.trim();
+      const texto = [
+        "*Cálculo Liquidez EsSalud*",
+        `Titular: ${nom}${dni ? ` (DNI: ${dni})` : ""}`,
+        per ? `Periodo: ${per}` : "",
+        `• Ing. Permanentes: ${fmt(r.perm)}`,
+        `• Ing. Variables (50%): ${fmt(r.var50)}`,
+        `• Desc. de Ley: ${fmt(r.ley)}`,
+        `• Bancos (solo lectura): ${fmt(r.bancos)}`,
+        `*Liquidez estimada: ${fmt(r.liquidez)}*`
+      ].filter(Boolean).join("\n");
+
+      await navigator.clipboard.writeText(texto);
+      const msg = document.getElementById("msgCopiado");
+      msg.textContent = "Resumen copiado para WhatsApp.";
+      setTimeout(() => (msg.textContent = ""), 2500);
+    });
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("btnInstalar").classList.remove("hidden");
+    });
+    document.getElementById("btnInstalar").addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    renderItems();
+  </script>
+</body>
+</html>
