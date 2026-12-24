@@ -6,48 +6,130 @@
   <meta name="theme-color" content="#05070d" />
   <link rel="manifest" href="manifest.json" />
   <title>Lioness Calculadora EsSalud</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root {
+      --bg-dark: #05070d;
+      --glass-bg: rgba(13, 20, 38, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.16);
+    }
+    * { box-sizing: border-box; }
     body {
+      margin: 0;
+      min-height: 100vh;
       background:
-        radial-gradient(circle at 12% 4%, rgba(236, 72, 153, 0.16), transparent 40%),
-        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 44%),
-        #05070d;
+        radial-gradient(circle at 15% 8%, rgba(236, 72, 153, 0.22), transparent 42%),
+        radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.22), transparent 44%),
+        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.12), transparent 48%),
+        var(--bg-dark);
       color: #f8fafc;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
+    .glass-super {
+      position: relative;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.10), rgba(15, 23, 42, 0.84) 38%, rgba(6, 10, 22, 0.92));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 20px 45px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(56, 189, 248, 0.08);
+    }
+    .glass-super::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.14), transparent 32%, transparent 72%, rgba(236, 72, 153, 0.10));
+    }
     .glass {
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.82);
       backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 14px 34px rgba(0, 0, 0, 0.55);
     }
+    .input-glass {
+      width: 100%;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 12px 14px;
+      font-size: 14px;
+      color: #f8fafc;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-glass::placeholder { color: #94a3b8; }
+    .input-glass:focus {
+      border-color: rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+    .emboss-title {
+      text-shadow: 0 2px 12px rgba(56, 189, 248, 0.28), 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .btn-neon {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #0ea5e9 100%);
+      box-shadow: 0 10px 28px rgba(139, 92, 246, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
   </style>
 </head>
-<body class="min-h-screen px-4 py-5 pb-24">
-  <!-- Overlay de Login -->
-  <div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#05070d]/95 px-4 backdrop-blur-md">
-    <form id="formLogin" class="glass w-full max-w-sm rounded-2xl p-5 space-y-4 relative overflow-hidden">
+<body class="min-h-screen px-4 py-6 pb-24">
+  <!-- PANTALLA PREVIA DE LOGIN (2 CONTENEDORES GLASS SUPER PREMIUM) -->
+  <section id="loginView" class="mx-auto flex min-h-[88vh] max-w-md flex-col justify-center gap-4">
+    <!-- Contenedor 1: Motivacional -->
+    <div class="glass-super rounded-3xl p-5 overflow-hidden">
       <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-500 via-sky-400 to-amber-400"></div>
-      <div class="text-center space-y-1">
-        <p class="text-[10px] font-bold uppercase tracking-widest text-sky-300">LIONESS • Líderes en DXP</p>
-        <h2 class="text-xl font-extrabold text-white">Acceso Calculadora EsSalud</h2>
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-400/35 bg-sky-500/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-sky-200">
+          LIONESS • Líderes en DXP
+        </span>
+        <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]"></span>
       </div>
-      <div class="space-y-2.5">
-        <input id="loginUsuario" type="text" placeholder="Usuario" autocomplete="username" required
-          class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2.5 text-sm text-white" />
-        <input id="loginClave" type="password" placeholder="Clave" autocomplete="current-password" required
-          class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2.5 text-sm text-white" />
+      <h1 class="emboss-title text-2xl font-black tracking-tight text-white">
+        Precisión que cierra operaciones
+      </h1>
+      <p class="mt-2 text-xs leading-relaxed text-slate-300">
+        Cada boleta analizada con rigor es un expediente más cerca del desembolso. Evalúa liquidez EsSalud al instante, protege la calidad de tu cartera y lidera la meta del mes.
+      </p>
+      <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-[11px] text-amber-300/95 font-semibold">
+        <span>Fórmula oficial EsSalud • 40% - 3ros</span>
+        <span>Acceso restringido</span>
       </div>
-      <p id="loginError" class="hidden text-center text-xs text-rose-400"></p>
-      <button id="btnLogin" type="submit"
-        class="w-full rounded-xl bg-gradient-to-r from-pink-500 via-violet-500 to-sky-500 py-2.5 text-sm font-extrabold text-white">
+    </div>
+
+    <!-- Contenedor 2: Credenciales -->
+    <form id="formLogin" class="glass-super rounded-3xl p-5 space-y-4 overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-pink-500 to-sky-400"></div>
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-pink-300">Control de acceso</p>
+        <h2 class="text-lg font-extrabold text-white">Iniciar sesión</h2>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="loginUsuario" class="block text-[11px] font-semibold text-slate-300 mb-1">Usuario</label>
+          <input id="loginUsuario" type="text" placeholder="Ej. MiguelRodriguez" autocomplete="username" required class="input-glass" />
+        </div>
+        <div>
+          <label for="loginClave" class="block text-[11px] font-semibold text-slate-300 mb-1">Clave</label>
+          <input id="loginClave" type="password" placeholder="Ingresa tu clave" autocomplete="current-password" required class="input-glass" />
+        </div>
+      </div>
+
+      <p id="loginError" class="hidden rounded-xl border border-rose-400/40 bg-rose-500/15 px-3 py-2 text-center text-xs font-semibold text-rose-200"></p>
+
+      <button id="btnLogin" type="submit" class="btn-neon w-full rounded-2xl py-3 text-sm font-extrabold tracking-wide text-white active:scale-[0.99] transition">
         Ingresar
       </button>
     </form>
-  </div>
+  </section>
 
-  <div class="mx-auto max-w-md space-y-4">
+  <!-- PANEL PRINCIPAL DE LA CALCULADORA (OCULTO HASTA INICIAR SESIÓN) -->
+  <main id="appView" class="hidden mx-auto max-w-md space-y-4">
     <!-- Encabezado -->
     <header class="glass rounded-2xl p-4 relative overflow-hidden">
       <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-500 via-sky-400 to-amber-400"></div>
@@ -61,7 +143,7 @@
           <button id="btnInstalar" class="hidden rounded-xl border border-sky-400/50 bg-sky-500/20 px-3 py-1.5 text-xs font-bold text-sky-200">
             Instalar
           </button>
-          <button id="btnSalir" class="hidden rounded-xl border border-rose-400/40 bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-200">
+          <button id="btnSalir" class="rounded-xl border border-rose-400/40 bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-200">
             Salir
           </button>
         </div>
@@ -115,10 +197,10 @@
     <!-- Datos del titular -->
     <section class="glass rounded-2xl p-4 space-y-2.5">
       <div class="grid grid-cols-2 gap-2">
-        <input id="nombreCliente" type="text" placeholder="Nombre del titular" class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-sm text-white" />
-        <input id="dniCliente" type="text" inputmode="numeric" maxlength="8" placeholder="DNI" class="rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-sm text-white" />
+        <input id="nombreCliente" type="text" placeholder="Nombre del titular" class="input-glass py-2 text-sm" />
+        <input id="dniCliente" type="text" inputmode="numeric" maxlength="8" placeholder="DNI" class="input-glass py-2 text-sm" />
       </div>
-      <input id="periodoBoleta" type="text" placeholder="Periodo (ej. Agosto 2026)" class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2 text-xs text-slate-200" />
+      <input id="periodoBoleta" type="text" placeholder="Periodo (ej. Agosto 2026)" class="input-glass py-2 text-xs" />
     </section>
 
     <!-- Desglose interactivo de conceptos -->
@@ -136,7 +218,7 @@
 
     <!-- Acciones -->
     <div class="grid grid-cols-2 gap-2.5">
-      <button id="btnCopiar" class="rounded-xl bg-gradient-to-r from-pink-500 via-violet-500 to-sky-500 py-3 text-sm font-extrabold text-white">
+      <button id="btnCopiar" class="btn-neon rounded-xl py-3 text-sm font-extrabold text-white">
         Copiar WA
       </button>
       <button id="btnLimpiar" class="rounded-xl border border-white/20 bg-slate-900/90 py-3 text-sm font-bold text-slate-200">
@@ -144,7 +226,7 @@
       </button>
     </div>
     <p id="msgCopiado" class="text-center text-xs text-emerald-300 h-4"></p>
-  </div>
+  </main>
 
   <script>
     const fmt = (n) =>
@@ -172,16 +254,16 @@
     }
 
     function aplicarSesion(user) {
-      const overlay = document.getElementById("loginOverlay");
-      const btnSalir = document.getElementById("btnSalir");
+      const loginView = document.getElementById("loginView");
+      const appView = document.getElementById("appView");
       const infoUsuario = document.getElementById("infoUsuario");
       if (user) {
-        overlay.classList.add("hidden");
-        btnSalir.classList.remove("hidden");
+        loginView.classList.add("hidden");
+        appView.classList.remove("hidden");
         infoUsuario.textContent = `${user.nombre || user.usuario}${user.rol ? ` • ${user.rol}` : ""}`;
       } else {
-        overlay.classList.remove("hidden");
-        btnSalir.classList.add("hidden");
+        appView.classList.add("hidden");
+        loginView.classList.remove("hidden");
         infoUsuario.textContent = "";
       }
     }
@@ -488,7 +570,7 @@
     });
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.register("sw.js").then((reg) => reg.update()).catch(() => {});
     }
 
     try {
