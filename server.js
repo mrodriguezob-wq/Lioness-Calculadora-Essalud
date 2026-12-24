@@ -8,7 +8,11 @@ app.use(express.json({ limit: "25mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/api/health", (req, res) => {
-  res.json({ ok: true, hasKey: Boolean(process.env.GEMINI_API_KEY) });
+  res.json({
+    ok: true,
+    hasKey: Boolean(process.env.GEMINI_API_KEY),
+    hasLoginUrl: Boolean(process.env.APPS_SCRIPT_LOGIN_URL)
+  });
 });
 
 const EXCLUIDOS_PATRONES = [
@@ -126,6 +130,55 @@ function extraerJsonSeguro(texto) {
   }
 }
 
+app.post("/api/login", async (req, res) => {
+  try {
+    const scriptUrl = (process.env.APPS_SCRIPT_LOGIN_URL || "").trim();
+    if (!scriptUrl) {
+      return res.status(500).json({
+        ok: false,
+        error: "Falta configurar APPS_SCRIPT_LOGIN_URL en Render."
+      });
+    }
+
+    const usuario = String(req.body?.usuario || "").trim();
+    const clave = String(req.body?.clave || "").trim();
+    if (!usuario || !clave) {
+      return res.status(400).json({ ok: false, error: "Ingresa usuario y clave." });
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+    const resp = await fetch(scriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({ usuario, clave })
+    });
+    clearTimeout(timeoutId);
+
+    const raw = await resp.text();
+    let data = null;
+    try {
+      data = raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return res.status(502).json({ ok: false, error: "Respuesta inválida del servidor de login." });
+    }
+
+    if (!resp.ok || !data?.ok) {
+      return res.status(401).json({ ok: false, error: data?.error || "Credenciales inválidas." });
+    }
+
+    return res.json({ ok: true, user: data.user });
+  } catch (err) {
+    const msg =
+      err?.name === "AbortError"
+        ? "Tiempo de espera agotado al validar usuario."
+        : (err?.message || "Error en login.");
+    return res.status(500).json({ ok: false, error: msg });
+  }
+});
+
 app.post("/api/leer-boleta", async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -157,8 +210,8 @@ app.post("/api/leer-boleta", async (req, res) => {
     const timeoutId = setTimeout(() => controller.abort(), 45000);
 
     const geminiModel = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
-  const apiEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(geminiModel) + ":generateContent";
-  const url = apiEndpoint + "?key=" + encodeURIComponent(apiKey.trim());
+    const apiEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(geminiModel) + ":generateContent";
+    const url = apiEndpoint + "?key=" + encodeURIComponent(apiKey.trim());
 
     const response = await fetch(url, {
       method: "POST",
