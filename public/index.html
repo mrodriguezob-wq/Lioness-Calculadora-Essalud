@@ -56,7 +56,7 @@
     <!-- Resultado principal -->
     <section class="glass rounded-2xl p-4 space-y-2.5">
       <div class="flex items-center justify-between">
-        <span class="text-xs uppercase tracking-wider text-slate-300">Liquidez estimada (40%)</span>
+        <span class="text-xs uppercase tracking-wider text-slate-300">Liquidez estimada (40% - 3ros)</span>
         <span id="badgeEstado" class="rounded-full border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">Apto</span>
       </div>
       <div id="resLiquidez" class="text-3xl font-black text-amber-300">S/ 0.00</div>
@@ -74,7 +74,11 @@
           <div id="resLey" class="font-bold text-amber-300">S/ 0.00</div>
         </div>
         <div class="rounded-xl bg-slate-950/70 p-2.5 border border-white/10">
-          <div class="text-slate-400">Bancos (solo lectura)</div>
+          <div class="text-slate-400">Desc. 3ros no comprables</div>
+          <div id="resTerceros" class="font-bold text-orange-300">S/ 0.00</div>
+        </div>
+        <div class="col-span-2 rounded-xl bg-slate-950/70 p-2.5 border border-white/10 flex items-center justify-between">
+          <div class="text-slate-400">Bancos / Préstamos (solo lectura)</div>
           <div id="resBancos" class="font-bold text-violet-300">S/ 0.00</div>
         </div>
       </div>
@@ -125,16 +129,25 @@
       variable: { label: "Ing. Variable (50%)", cls: "text-sky-300 border-sky-400/40 bg-sky-500/10" },
       ingreso_excluido: { label: "Excluido (No computa)", cls: "text-slate-400 border-white/15 bg-slate-900/70" },
       descuento_ley: { label: "Desc. de Ley", cls: "text-amber-300 border-amber-400/40 bg-amber-500/10" },
-      descuento_facultativo: { label: "Facultativo (No computa)", cls: "text-slate-300 border-white/15 bg-slate-900/70" },
+      descuento_facultativo: { label: "3ro no comprable (Resta tras 40%)", cls: "text-orange-300 border-orange-400/40 bg-orange-500/10" },
       banco_lectura: { label: "Banco (Solo lectura)", cls: "text-violet-300 border-violet-400/40 bg-violet-500/10" }
     };
+
+    function esCategoriaIncluible(categoria) {
+      return (
+        categoria === "permanente_asumible" ||
+        categoria === "variable" ||
+        categoria === "descuento_ley" ||
+        categoria === "descuento_facultativo"
+      );
+    }
 
     function calcular() {
       let perm = 0;
       let varBruto = 0;
       let ley = 0;
       let excluidos = 0;
-      let facultativos = 0;
+      let terceros = 0;
       let bancos = 0;
 
       for (const it of items) {
@@ -147,22 +160,21 @@
           excluidos += m;
           continue;
         }
-        if (it.categoria === "descuento_facultativo") {
-          facultativos += m;
-          continue;
-        }
         if (!it.incluir) continue;
         if (it.categoria === "permanente_asumible") perm += m;
         if (it.categoria === "variable") varBruto += m;
         if (it.categoria === "descuento_ley") ley += m;
+        if (it.categoria === "descuento_facultativo") terceros += m;
       }
 
       const var50 = varBruto * 0.5;
-      const liquidez = (perm + var50 - ley) * 0.4;
+      const base40 = (perm + var50 - ley) * 0.4;
+      const liquidez = base40 - terceros;
 
       document.getElementById("resPerm").textContent = fmt(perm);
       document.getElementById("resVar50").textContent = fmt(var50);
       document.getElementById("resLey").textContent = fmt(ley);
+      document.getElementById("resTerceros").textContent = fmt(terceros);
       document.getElementById("resBancos").textContent = fmt(bancos);
 
       const elLiq = document.getElementById("resLiquidez");
@@ -179,7 +191,7 @@
         badge.className = "rounded-full border border-rose-400/50 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-bold text-rose-300";
       }
 
-      return { perm, varBruto, var50, ley, excluidos, facultativos, bancos, liquidez };
+      return { perm, varBruto, var50, ley, base40, terceros, excluidos, bancos, liquidez };
     }
 
     function renderItems() {
@@ -193,10 +205,7 @@
       cont.innerHTML = items.map((it, idx) => {
         const meta = ETIQUETAS[it.categoria] || ETIQUETAS.permanente_asumible;
         const esBanco = it.categoria === "banco_lectura";
-        const esCalculable =
-          it.categoria === "permanente_asumible" ||
-          it.categoria === "variable" ||
-          it.categoria === "descuento_ley";
+        const esCalculable = esCategoriaIncluible(it.categoria);
 
         return `
           <div class="rounded-xl border border-white/10 bg-slate-950/75 p-2.5 space-y-1.5">
@@ -227,7 +236,7 @@
                 <option value="variable" ${it.categoria === "variable" ? "selected" : ""}>Ing. Variable (50%)</option>
                 <option value="ingreso_excluido" ${it.categoria === "ingreso_excluido" ? "selected" : ""}>Ingreso Excluido</option>
                 <option value="descuento_ley" ${it.categoria === "descuento_ley" ? "selected" : ""}>Desc. de Ley</option>
-                <option value="descuento_facultativo" ${it.categoria === "descuento_facultativo" ? "selected" : ""}>Facultativo</option>
+                <option value="descuento_facultativo" ${it.categoria === "descuento_facultativo" ? "selected" : ""}>3ro no comprable (Facultativo)</option>
                 <option value="banco_lectura" ${it.categoria === "banco_lectura" ? "selected" : ""}>Banco (Solo lectura)</option>
               </select>
               <button data-del="${idx}" class="text-[10px] font-semibold text-rose-300">Quitar</button>
@@ -247,10 +256,7 @@
         el.addEventListener("change", () => {
           const i = Number(el.dataset.cat);
           items[i].categoria = el.value;
-          items[i].incluir =
-            el.value === "permanente_asumible" ||
-            el.value === "variable" ||
-            el.value === "descuento_ley";
+          items[i].incluir = esCategoriaIncluible(el.value);
           renderItems();
         });
       });
@@ -299,13 +305,24 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ archivoBase64 })
         });
-        const data = await resp.json();
-        if (!resp.ok || !data.ok) throw new Error(data.error || "No se pudo leer la boleta.");
+        const rawText = await resp.text();
+        let data = null;
+        try {
+          data = rawText ? JSON.parse(rawText) : null;
+        } catch (_) {
+          throw new Error(`Respuesta no válida del servidor (${resp.status}).`);
+        }
+        if (!resp.ok || !data?.ok) throw new Error(data?.error || "No se pudo leer la boleta.");
 
         if (data.nombre) document.getElementById("nombreCliente").value = data.nombre;
         if (data.dni) document.getElementById("dniCliente").value = data.dni;
         if (data.periodo) document.getElementById("periodoBoleta").value = data.periodo;
-        items = Array.isArray(data.items) ? data.items : [];
+        items = Array.isArray(data.items)
+          ? data.items.map((it) => ({
+              ...it,
+              incluir: typeof it.incluir === "boolean" ? it.incluir : esCategoriaIncluible(it.categoria)
+            }))
+          : [];
         renderItems();
 
         estado.textContent = `${items.length} ítems`;
@@ -358,7 +375,9 @@
         `• Ing. Permanentes: ${fmt(r.perm)}`,
         `• Ing. Variables (50%): ${fmt(r.var50)}`,
         `• Desc. de Ley: ${fmt(r.ley)}`,
-        `• Bancos (solo lectura): ${fmt(r.bancos)}`,
+        `• Base 40%: ${fmt(r.base40)}`,
+        `• Desc. 3ros no comprables: ${fmt(r.terceros)}`,
+        `• Bancos / Préstamos (solo lectura): ${fmt(r.bancos)}`,
         `*Liquidez estimada: ${fmt(r.liquidez)}*`
       ].filter(Boolean).join("\n");
 
