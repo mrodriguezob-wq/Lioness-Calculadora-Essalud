@@ -4,46 +4,52 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05070d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lioness EsSalud" />
   <link rel="manifest" href="manifest.json" />
   <title>Lioness Calculadora EsSalud</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
       --bg-dark: #05070d;
-      --glass-bg: rgba(13, 20, 38, 0.78);
-      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-border: rgba(255, 255, 255, 0.18);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(circle at 15% 8%, rgba(236, 72, 153, 0.22), transparent 42%),
-        radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.22), transparent 44%),
-        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.12), transparent 48%),
+        radial-gradient(circle at 15% 8%, rgba(236, 72, 153, 0.24), transparent 42%),
+        radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.24), transparent 44%),
+        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.14), transparent 48%),
         var(--bg-dark);
       color: #f8fafc;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
     .glass-super {
       position: relative;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.10), rgba(15, 23, 42, 0.84) 38%, rgba(6, 10, 22, 0.92));
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.13), rgba(15, 23, 42, 0.84) 38%, rgba(6, 10, 22, 0.94));
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--glass-border);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
         inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-        0 20px 45px rgba(0, 0, 0, 0.65),
-        0 0 0 1px rgba(56, 189, 248, 0.08);
+        0 20px 45px rgba(0, 0, 0, 0.68),
+        0 0 0 1px rgba(56, 189, 248, 0.10);
     }
-    .glass-super::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: linear-gradient(120deg, rgba(255, 255, 255, 0.14), transparent 32%, transparent 72%, rgba(236, 72, 153, 0.10));
+    .glass-logo {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(15, 23, 42, 0.62) 55%, rgba(236, 72, 153, 0.14));
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        0 0 36px rgba(236, 72, 153, 0.22),
+        0 0 44px rgba(56, 189, 248, 0.18),
+        0 18px 40px rgba(0, 0, 0, 0.65);
     }
     .glass {
       background: rgba(15, 23, 42, 0.82);
@@ -78,8 +84,39 @@
   </style>
 </head>
 <body class="min-h-screen px-4 py-6 pb-24">
-  <!-- PANTALLA PREVIA DE LOGIN (2 CONTENEDORES GLASS SUPER PREMIUM) -->
+  <!-- PANTALLA PREVIA DE LOGIN -->
   <section id="loginView" class="mx-auto flex min-h-[88vh] max-w-md flex-col justify-center gap-4">
+    <!-- Logo HD Full Glass antes del primer contenedor -->
+    <div class="glass-logo rounded-3xl px-6 py-4 flex items-center justify-center overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-500 via-sky-400 to-amber-400"></div>
+      <svg viewBox="0 0 360 155" class="h-24 w-auto drop-shadow-[0_8px_22px_rgba(56,189,248,0.35)]" role="img" aria-label="Logo Lioness">
+        <defs>
+          <linearGradient id="gradPink" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff4da6" />
+            <stop offset="100%" stop-color="#9333ea" />
+          </linearGradient>
+          <linearGradient id="gradBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#6366f1" />
+          </linearGradient>
+          <linearGradient id="gradGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fde047" />
+            <stop offset="100%" stop-color="#f97316" />
+          </linearGradient>
+        </defs>
+        <!-- Cabezas -->
+        <circle cx="88" cy="30" r="24" fill="url(#gradPink)" />
+        <circle cx="180" cy="46" r="23" fill="url(#gradBlue)" />
+        <circle cx="272" cy="30" r="24" fill="url(#gradGold)" />
+        <!-- Cinta izquierda (Rosa/Morado) -->
+        <path d="M56 82 C56 64, 124 64, 146 98 L168 144 L126 144 L108 106 C98 92, 86 92, 86 112 L86 144 L56 144 Z" fill="url(#gradPink)" />
+        <!-- Cinta derecha (Dorado/Naranja) -->
+        <path d="M304 82 C304 64, 236 64, 214 98 L192 144 L234 144 L252 106 C262 92, 274 92, 274 112 L274 144 L304 144 Z" fill="url(#gradGold)" />
+        <!-- Cinta central (Celeste/Índigo) -->
+        <path d="M138 94 C162 84, 198 84, 222 94 L244 144 L204 144 L180 112 L156 144 L116 144 Z" fill="url(#gradBlue)" />
+      </svg>
+    </div>
+
     <!-- Contenedor 1: Motivacional -->
     <div class="glass-super rounded-3xl p-5 overflow-hidden">
       <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-500 via-sky-400 to-amber-400"></div>
@@ -95,8 +132,7 @@
       <p class="mt-2 text-xs leading-relaxed text-slate-300">
         Cada boleta analizada con rigor es un expediente más cerca del desembolso. Evalúa liquidez EsSalud al instante, protege la calidad de tu cartera y lidera la meta del mes.
       </p>
-      <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-[11px] text-amber-300/95 font-semibold">
-        <span>Fórmula oficial EsSalud • 40% - 3ros</span>
+      <div class="mt-4 flex items-center justify-end border-t border-white/10 pt-3 text-[11px] text-amber-300/95 font-semibold">
         <span>Acceso restringido</span>
       </div>
     </div>
@@ -128,7 +164,7 @@
     </form>
   </section>
 
-  <!-- PANEL PRINCIPAL DE LA CALCULADORA (OCULTO HASTA INICIAR SESIÓN) -->
+  <!-- PANEL PRINCIPAL DE LA CALCULADORA -->
   <main id="appView" class="hidden mx-auto max-w-md space-y-4">
     <!-- Encabezado -->
     <header class="glass rounded-2xl p-4 relative overflow-hidden">
