@@ -21,14 +21,50 @@ const EXCLUIDOS_PATRONES = [
   /vacaciones/i
 ];
 
-const BANCOS_PATRONES = [
-  /banco/i, /bcp/i, /bbva/i, /continental/i, /interbank/i, /scotiabank/i,
-  /pres\.?\s*fia/i, /prest\.?\s*fia/i, /caja\s/i, /financiera/i, /cr[eé]dito/i
+// Bancos, financieras, cooperativas y préstamos (solo lectura, no comprables en fórmula)
+const BANCOS_PRESTAMOS_PATRONES = [
+  /banco/i,
+  /\bbcp\b/i,
+  /\bbbva\b/i,
+  /continental/i,
+  /interbank/i,
+  /scotiabank/i,
+  /pres\.?\s*fia/i,
+  /prest\.?\s*fia/i,
+  /pr[eé]stamo/i,
+  /\bprest\b/i,
+  /\bcoop\b/i,
+  /cooperativa/i,
+  /san\s*jorge/i,
+  /famenssalud/i,
+  /caja\s/i,
+  /financiera/i,
+  /cr[eé]dito/i
 ];
 
+// Descuentos de Ley (restan antes del 40%)
 const LEY_PATRONES = [
-  /afp/i, /onp/i, /ap\.\s*oblig/i, /com\.?\s*porcen/i, /seguros?\s*afp/i,
-  /renta\s*5ta/i, /retenci[oó]n\s*judicial/i
+  /\bafp\b/i,
+  /\bonp\b/i,
+  /ap\.?\s*oblig/i,
+  /com\.?\s*porcen/i,
+  /seguros?\s*afp/i,
+  /renta\s*5ta/i,
+  /retenci[oó]n\s*judicial/i
+];
+
+// Descuentos de terceros no comprables / facultativos (restan después del 40%)
+const TERCEROS_NO_COMPRABLES_PATRONES = [
+  /sind/i,
+  /sutaessalud/i,
+  /\bcut\b/i,
+  /federaci[oó]n/i,
+  /\basoc/i,
+  /col\.?\s*de/i,
+  /colegio/i,
+  /cuota\s*extra/i,
+  /besfa/i,
+  /aport\s*f\.?i\.?a/i
 ];
 
 function clasificarItems(items = []) {
@@ -46,9 +82,16 @@ function clasificarItems(items = []) {
       else if (/guardia|hora\s*extra/i.test(concepto)) categoria = "variable";
       else categoria = "permanente_asumible";
     } else {
-      if (BANCOS_PATRONES.some((r) => r.test(concepto))) categoria = "banco_lectura";
-      else if (LEY_PATRONES.some((r) => r.test(concepto))) categoria = "descuento_ley";
-      else categoria = "descuento_facultativo";
+      const textoMatch = `${codigo} ${concepto}`;
+      if (LEY_PATRONES.some((r) => r.test(textoMatch))) {
+        categoria = "descuento_ley";
+      } else if (TERCEROS_NO_COMPRABLES_PATRONES.some((r) => r.test(textoMatch))) {
+        categoria = "descuento_facultativo";
+      } else if (BANCOS_PRESTAMOS_PATRONES.some((r) => r.test(textoMatch))) {
+        categoria = "banco_lectura";
+      } else {
+        categoria = "descuento_facultativo";
+      }
     }
 
     resultado.push({
@@ -58,7 +101,11 @@ function clasificarItems(items = []) {
       monto: Number(monto.toFixed(2)),
       tipo,
       categoria,
-      incluir: categoria === "permanente_asumible" || categoria === "variable" || categoria === "descuento_ley"
+      incluir:
+        categoria === "permanente_asumible" ||
+        categoria === "variable" ||
+        categoria === "descuento_ley" ||
+        categoria === "descuento_facultativo"
     });
   }
   return resultado;
@@ -110,8 +157,9 @@ app.post("/api/leer-boleta", async (req, res) => {
     const timeoutId = setTimeout(() => controller.abort(), 45000);
 
     const geminiModel = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
-const apiEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(geminiModel) + ":generateContent";
-const url = apiEndpoint + "?key=" + encodeURIComponent(apiKey.trim());
+    const apiEndpoint = "[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)" + encodeURIComponent(geminiModel) + ":generateContent";
+    const url = apiEndpoint + "?key=" + encodeURIComponent(apiKey.trim());
+
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
