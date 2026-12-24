@@ -110,11 +110,6 @@ app.post("/api/leer-boleta", async (req, res) => {
     const timeoutId = setTimeout(() => controller.abort(), 45000);
 
     const modelo = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
-    const url =
-  "https://generativelanguage.googleapis.com/v1beta/models/" +
-  encodeURIComponent(modelo) +
-  ":generateContent?key=" +
-  encodeURIComponent(apiKey.trim());
     const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(modelo)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const response = await fetch(url, {
       method: "POST",
