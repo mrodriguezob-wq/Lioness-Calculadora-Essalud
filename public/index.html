@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05070d" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Lioness EsSalud" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <title>Lioness Calculadora EsSalud</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -88,17 +90,15 @@
 <body class="min-h-screen px-4 py-6 pb-24">
   <!-- PANTALLA PREVIA DE LOGIN -->
   <section id="loginView" class="mx-auto flex min-h-[88vh] max-w-md flex-col justify-center gap-4">
-    <!-- Logo limpio flotante sin cuadro negro -->
     <div class="relative flex items-center justify-center py-1">
       <div class="logo-glow h-28 w-28 sm:h-32 sm:w-32 mx-auto"></div>
       <img
-        src="icon-512.png"
+        src="/icon-512.png"
         alt="Logo Lioness"
         class="logo-sin-fondo relative h-32 w-32 sm:h-36 sm:w-36 object-contain select-none"
       />
     </div>
 
-    <!-- Contenedor 1: Motivacional -->
     <div class="glass-super rounded-3xl p-5 overflow-hidden">
       <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-500 via-sky-400 to-amber-400"></div>
       <div class="flex items-center justify-between gap-2 mb-3">
@@ -118,7 +118,6 @@
       </div>
     </div>
 
-    <!-- Contenedor 2: Credenciales -->
     <form id="formLogin" class="glass-super rounded-3xl p-5 space-y-4 overflow-hidden">
       <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-pink-500 to-sky-400"></div>
       <div>
@@ -147,14 +146,13 @@
 
   <!-- PANEL PRINCIPAL DE LA CALCULADORA -->
   <main id="appView" class="hidden mx-auto max-w-md space-y-4">
-    <!-- Encabezado -->
     <header class="glass rounded-2xl p-4 relative overflow-hidden">
       <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-500 via-sky-400 to-amber-400"></div>
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="relative shrink-0">
             <img
-              src="icon-512.png"
+              src="/icon-512.png"
               alt="Logo Lioness"
               class="logo-sin-fondo h-12 w-12 object-contain select-none"
             />
@@ -176,7 +174,6 @@
       </div>
     </header>
 
-    <!-- Subir foto o PDF -->
     <section class="glass rounded-2xl p-4 space-y-2.5">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-sky-300">Leer boleta (Foto o PDF)</h2>
@@ -189,7 +186,6 @@
       <p id="ocrNota" class="hidden text-[11px] text-amber-300"></p>
     </section>
 
-    <!-- Resultado principal -->
     <section class="glass rounded-2xl p-4 space-y-2.5">
       <div class="flex items-center justify-between">
         <span class="text-xs uppercase tracking-wider text-slate-300">Liquidez estimada (40% - 3ros)</span>
@@ -220,7 +216,6 @@
       </div>
     </section>
 
-    <!-- Datos del titular -->
     <section class="glass rounded-2xl p-4 space-y-2.5">
       <div class="grid grid-cols-2 gap-2">
         <input id="nombreCliente" type="text" placeholder="Nombre del titular" class="input-glass py-2 text-sm" />
@@ -229,7 +224,6 @@
       <input id="periodoBoleta" type="text" placeholder="Periodo (ej. Agosto 2026)" class="input-glass py-2 text-xs" />
     </section>
 
-    <!-- Desglose interactivo de conceptos -->
     <section class="glass rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-white">Conceptos detectados</h2>
@@ -242,7 +236,6 @@
       </div>
     </section>
 
-    <!-- Acciones -->
     <div class="grid grid-cols-2 gap-2.5">
       <button id="btnCopiar" class="btn-neon rounded-xl py-3 text-sm font-extrabold text-white">
         Copiar WA
@@ -583,20 +576,45 @@
     });
 
     let deferredPrompt = null;
+    const btnInstalar = document.getElementById("btnInstalar");
+    const esStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    if (esStandalone) {
+      btnInstalar.classList.add("hidden");
+    }
+
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      document.getElementById("btnInstalar").classList.remove("hidden");
+      if (!esStandalone) {
+        btnInstalar.classList.remove("hidden");
+      }
     });
-    document.getElementById("btnInstalar").addEventListener("click", async () => {
+
+    btnInstalar.addEventListener("click", async () => {
       if (!deferredPrompt) return;
+      btnInstalar.disabled = true;
       deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
+      const { outcome } = await deferredPrompt.userChoice;
       deferredPrompt = null;
+      btnInstalar.disabled = false;
+      if (outcome === "accepted") {
+        btnInstalar.classList.add("hidden");
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      btnInstalar.classList.add("hidden");
     });
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").then((reg) => reg.update()).catch(() => {});
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/" })
+        .then((reg) => reg.update())
+        .catch(() => {});
     }
 
     try {
