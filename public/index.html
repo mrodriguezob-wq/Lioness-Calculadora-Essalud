@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#05070d" />
   <link rel="manifest" href="manifest.json" />
   <title>Lioness Calculadora EsSalud</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
   <style>
     body {
       background:
@@ -25,18 +25,46 @@
   </style>
 </head>
 <body class="min-h-screen px-4 py-5 pb-24">
+  <!-- Overlay de Login -->
+  <div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#05070d]/95 px-4 backdrop-blur-md">
+    <form id="formLogin" class="glass w-full max-w-sm rounded-2xl p-5 space-y-4 relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-500 via-sky-400 to-amber-400"></div>
+      <div class="text-center space-y-1">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-sky-300">LIONESS • Líderes en DXP</p>
+        <h2 class="text-xl font-extrabold text-white">Acceso Calculadora EsSalud</h2>
+      </div>
+      <div class="space-y-2.5">
+        <input id="loginUsuario" type="text" placeholder="Usuario" autocomplete="username" required
+          class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2.5 text-sm text-white" />
+        <input id="loginClave" type="password" placeholder="Clave" autocomplete="current-password" required
+          class="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3 py-2.5 text-sm text-white" />
+      </div>
+      <p id="loginError" class="hidden text-center text-xs text-rose-400"></p>
+      <button id="btnLogin" type="submit"
+        class="w-full rounded-xl bg-gradient-to-r from-pink-500 via-violet-500 to-sky-500 py-2.5 text-sm font-extrabold text-white">
+        Ingresar
+      </button>
+    </form>
+  </div>
+
   <div class="mx-auto max-w-md space-y-4">
     <!-- Encabezado -->
     <header class="glass rounded-2xl p-4 relative overflow-hidden">
       <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-pink-500 via-sky-400 to-amber-400"></div>
       <div class="flex items-center justify-between gap-2">
-        <div>
+        <div class="min-w-0">
           <p class="text-[10px] font-bold uppercase tracking-widest text-sky-300">LIONESS • Líderes en DXP</p>
-          <h1 class="text-lg font-extrabold text-white">Calculadora EsSalud</h1>
+          <h1 class="text-lg font-extrabold text-white truncate">Calculadora EsSalud</h1>
+          <p id="infoUsuario" class="text-[11px] text-slate-300 truncate"></p>
         </div>
-        <button id="btnInstalar" class="hidden rounded-xl border border-sky-400/50 bg-sky-500/20 px-3 py-1.5 text-xs font-bold text-sky-200">
-          Instalar
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnInstalar" class="hidden rounded-xl border border-sky-400/50 bg-sky-500/20 px-3 py-1.5 text-xs font-bold text-sky-200">
+            Instalar
+          </button>
+          <button id="btnSalir" class="hidden rounded-xl border border-rose-400/40 bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-200">
+            Salir
+          </button>
+        </div>
       </div>
     </header>
 
@@ -122,6 +150,7 @@
     const fmt = (n) =>
       "S/ " + (Number(n) || 0).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+    const SESSION_KEY = "lioness_essalud_user";
     let items = [];
 
     const ETIQUETAS = {
@@ -140,6 +169,21 @@
         categoria === "descuento_ley" ||
         categoria === "descuento_facultativo"
       );
+    }
+
+    function aplicarSesion(user) {
+      const overlay = document.getElementById("loginOverlay");
+      const btnSalir = document.getElementById("btnSalir");
+      const infoUsuario = document.getElementById("infoUsuario");
+      if (user) {
+        overlay.classList.add("hidden");
+        btnSalir.classList.remove("hidden");
+        infoUsuario.textContent = `${user.nombre || user.usuario}${user.rol ? ` • ${user.rol}` : ""}`;
+      } else {
+        overlay.classList.remove("hidden");
+        btnSalir.classList.add("hidden");
+        infoUsuario.textContent = "";
+      }
     }
 
     function calcular() {
@@ -290,6 +334,49 @@
       return canvas.toDataURL("image/jpeg", 0.85);
     }
 
+    document.getElementById("formLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnLogin");
+      const errEl = document.getElementById("loginError");
+      const usuario = document.getElementById("loginUsuario").value.trim();
+      const clave = document.getElementById("loginClave").value.trim();
+
+      errEl.classList.add("hidden");
+      btn.textContent = "Validando...";
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario, clave })
+        });
+        const rawText = await resp.text();
+        let data = null;
+        try {
+          data = rawText ? JSON.parse(rawText) : null;
+        } catch (_) {
+          throw new Error(`Respuesta no válida del servidor (${resp.status}).`);
+        }
+        if (!resp.ok || !data?.ok) throw new Error(data?.error || "Acceso denegado.");
+
+        localStorage.setItem(SESSION_KEY, JSON.stringify(data.user));
+        aplicarSesion(data.user);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.textContent = "Ingresar";
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btnSalir").addEventListener("click", () => {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("loginClave").value = "";
+      aplicarSesion(null);
+    });
+
     document.getElementById("inputBoleta").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -402,6 +489,13 @@
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      aplicarSesion(saved);
+    } catch (_) {
+      aplicarSesion(null);
     }
 
     renderItems();
